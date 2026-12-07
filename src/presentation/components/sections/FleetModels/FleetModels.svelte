@@ -7,6 +7,10 @@
   const visibleSpecs = (specs: readonly { label: string; value: string }[] | null | undefined) =>
     (specs ?? []).filter(spec => spec.label !== 'Количество');
   const fallbackById = (id: string) => FLEET_MODELS_ITEMS.find(item => item.id === id);
+  const imageUrl = (src: string) =>
+    /^(?:https?:)?\/\//i.test(src) || src.startsWith('data:') || src.startsWith('blob:')
+      ? src
+      : asset(src);
 
   const items = $derived(
     models && models.length > 0
@@ -58,7 +62,7 @@
             </span>
             <img
               class="fleet-models__image"
-              src={asset(item.imageSrc)}
+              src={imageUrl(item.imageSrc)}
               alt={item.imageAlt}
               width="295"
               height="191"
