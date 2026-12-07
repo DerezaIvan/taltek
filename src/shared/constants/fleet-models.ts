@@ -65,4 +65,18 @@ export const FLEET_MODELS_ITEMS: readonly FleetModelItem[] = [
       ...DEFAULT_SPECS_TAIL,
     ],
   },
+  {
+    id: '19-9567',
+    variant: 'default',
+    badge: 'Зерновоз',
+    title: 'Модель 19-9567',
+    description: 'Безопасная и эффективная транспортировка зерна на всем маршруте следования.',
+    imageSrc: '/images/wagon-fleet-19-9567.webp',
+    imageAlt: 'Вагон-зерновоз модель 19-9567',
+    specs: [
+      { label: 'Грузоподъёмность', value: '71,5 т' },
+      { label: 'Объём кузова', value: '118 м³' },
+      { label: 'Год выпуска', value: '2026' },
+    ],
+  },
 ];

@@ -448,6 +448,21 @@ const content = {
       sort: 3,
       status: 'published',
     },
+    {
+      id: '19-9567',
+      variant: 'default',
+      badge: 'Зерновоз',
+      title: 'Модель 19-9567',
+      description: 'Безопасная и эффективная транспортировка зерна на всем маршруте следования.',
+      image_alt: 'Вагон-зерновоз модель 19-9567',
+      specs: [
+        { label: 'Грузоподъёмность', value: '71,5 т' },
+        { label: 'Объём кузова', value: '118 м³' },
+        { label: 'Год выпуска', value: '2026' },
+      ],
+      sort: 4,
+      status: 'published',
+    },
   ],
 
   cta_blocks: [
