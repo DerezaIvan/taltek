@@ -47,24 +47,24 @@ async function main() {
     headers: authorization,
   });
 
-  if (model.data.image) {
-    console.log(`Изображение модели ${MODEL_ID} уже добавлено`);
-    return;
+  let imageId = model.data.image;
+
+  if (!imageId) {
+    const formData = new FormData();
+    formData.append(
+      'file',
+      new Blob([fs.readFileSync(IMAGE_PATH)], { type: 'image/webp' }),
+      IMAGE_NAME
+    );
+    formData.append('title', 'Зерновоз модель 19-9567');
+
+    const uploaded = await request('/files', {
+      method: 'POST',
+      headers: authorization,
+      body: formData,
+    });
+    imageId = uploaded.data.id;
   }
-
-  const formData = new FormData();
-  formData.append(
-    'file',
-    new Blob([fs.readFileSync(IMAGE_PATH)], { type: 'image/webp' }),
-    IMAGE_NAME
-  );
-  formData.append('title', 'Зерновоз модель 19-9567');
-
-  const uploaded = await request('/files', {
-    method: 'POST',
-    headers: authorization,
-    body: formData,
-  });
 
   await request(`/items/fleet_models/${MODEL_ID}`, {
     method: 'PATCH',
@@ -73,12 +73,23 @@ async function main() {
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      image: uploaded.data.id,
+      variant: 'default',
+      badge: 'Зерновоз',
+      title: 'Модель 19-9567',
+      description: 'Безопасная и эффективная транспортировка зерна на всем маршруте следования.',
+      image: imageId,
       image_alt: 'Вагон-зерновоз модель 19-9567',
+      specs: [
+        { label: 'Грузоподъёмность', value: '71,5 т' },
+        { label: 'Объём кузова', value: '118 м³' },
+        { label: 'Год выпуска', value: '2026' },
+      ],
+      sort: 4,
+      status: 'published',
     }),
   });
 
-  console.log(`Изображение модели ${MODEL_ID} загружено и привязано`);
+  console.log(`Модель ${MODEL_ID} опубликована, изображение привязано`);
 }
 
 main().catch(error => {

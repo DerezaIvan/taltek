@@ -50,6 +50,11 @@ jobs:
             else
               printf '\nDIGEST_EMAILS=%s\n' "$DIGEST_EMAILS" >> .env
             fi
+            DIRECTUS_CONTAINER=$(docker compose --profile cms ps -q directus)
+            test -n "$DIRECTUS_CONTAINER"
+            docker cp directus/upload-fleet-model-image.mjs "$DIRECTUS_CONTAINER:/tmp/upload-fleet-model-image.mjs"
+            docker cp static/images/wagon-fleet-19-9567.webp "$DIRECTUS_CONTAINER:/tmp/wagon-fleet-19-9567.webp"
+            docker exec "$DIRECTUS_CONTAINER" node /tmp/upload-fleet-model-image.mjs
             CONTENT_CACHEBUST=$(date +%s) docker compose up -d --build
             POSTGRES_CONTAINER=$(docker compose --profile cms ps -q postgres)
             test -n "$POSTGRES_CONTAINER"
@@ -57,12 +62,7 @@ jobs:
             docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-okpo.sql'
             docker cp directus/migrate-remove-fleet-quantity.sql "$POSTGRES_CONTAINER:/tmp/migrate-remove-fleet-quantity.sql"
             docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-remove-fleet-quantity.sql'
-            DIRECTUS_CONTAINER=$(docker compose --profile cms ps -q directus)
-            test -n "$DIRECTUS_CONTAINER"
             docker restart "$DIRECTUS_CONTAINER"
-            docker cp directus/upload-fleet-model-image.mjs "$DIRECTUS_CONTAINER:/tmp/upload-fleet-model-image.mjs"
-            docker cp static/images/wagon-fleet-19-9567.webp "$DIRECTUS_CONTAINER:/tmp/wagon-fleet-19-9567.webp"
-            docker exec "$DIRECTUS_CONTAINER" node /tmp/upload-fleet-model-image.mjs
             API_CONTAINER=$(docker compose ps -q api)
             test -n "$API_CONTAINER"
             docker exec "$API_CONTAINER" node -e 'fetch("http://127.0.0.1:3001/captcha/challenge").then(async response => { const body = await response.json(); if (!response.ok || !body.challenge || !body.salt || !body.signature) throw new Error("Некорректный ответ капчи"); console.log("Endpoint капчи работает"); }).catch(error => { console.error(error.message); process.exit(1); })'
