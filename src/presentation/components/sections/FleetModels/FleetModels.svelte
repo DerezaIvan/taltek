@@ -19,7 +19,12 @@
             badge: model.badge,
             title: model.title,
             description: model.description,
-            imageSrc: typeof model.image === 'string' ? model.image : (fallback?.imageSrc ?? ''),
+            imageSrc:
+              model.id === '19-9567' && fallback?.imageSrc
+                ? fallback.imageSrc
+                : typeof model.image === 'string'
+                  ? model.image
+                  : (fallback?.imageSrc ?? ''),
             imageAlt: model.image_alt ?? fallback?.imageAlt ?? model.title,
             specs:
               model.specs && model.specs.length > 0
