@@ -50,12 +50,7 @@ jobs:
             else
               printf '\nDIGEST_EMAILS=%s\n' "$DIGEST_EMAILS" >> .env
             fi
-            CONTENT_CACHEBUST=$(date +%s) docker compose up -d --build
-            FRONTEND_CONTAINER=$(docker compose ps -q frontend)
-            test -n "$FRONTEND_CONTAINER"
-            docker exec "$FRONTEND_CONTAINER" nginx -t
-            docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/services/index.html
-            docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/images/wagon-fleet-19-9567.webp
+            docker compose --profile cms up -d postgres directus
             POSTGRES_CONTAINER=$(docker compose --profile cms ps -q postgres)
             test -n "$POSTGRES_CONTAINER"
             docker cp directus/migrate-okpo.sql "$POSTGRES_CONTAINER:/tmp/migrate-okpo.sql"
@@ -68,6 +63,15 @@ jobs:
             docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-public-fleet-model-assets.sql'
             docker cp directus/migrate-add-grain-fleet-park-card.sql "$POSTGRES_CONTAINER:/tmp/migrate-add-grain-fleet-park-card.sql"
             docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-add-grain-fleet-park-card.sql'
+            GRAIN_CARD=$(docker exec "$POSTGRES_CONTAINER" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT value || chr(124) || label || chr(124) || badge || chr(124) || sort || chr(124) || status FROM fleet_park_cards WHERE id = '\''grain'\''"' | tr -d '\r\n')
+            test "$GRAIN_CARD" = "250|Зерновозы|Модель 19-9567|3|published"
+            CONTENT_CACHEBUST=$(date +%s) docker compose up -d --build
+            FRONTEND_CONTAINER=$(docker compose ps -q frontend)
+            test -n "$FRONTEND_CONTAINER"
+            docker exec "$FRONTEND_CONTAINER" nginx -t
+            docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/services/index.html
+            docker exec "$FRONTEND_CONTAINER" grep -q 'Зерновозы' /usr/share/nginx/html/services/index.html
+            docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/images/wagon-fleet-19-9567.webp
             DIRECTUS_CONTAINER=$(docker compose --profile cms ps -q directus)
             test -n "$DIRECTUS_CONTAINER"
             docker restart "$DIRECTUS_CONTAINER"
