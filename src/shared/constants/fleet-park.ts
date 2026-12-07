@@ -15,6 +15,12 @@ export const FLEET_PARK_SMALL_CARDS = [
     label: 'Крытые вагоны',
     badge: 'большекубовых вагонов 11-2163',
   },
+  {
+    id: 'grain',
+    value: '250',
+    label: 'Зерновозы',
+    badge: 'Модель 19-9567',
+  },
 ] as const;
 
 export const FLEET_PARK_FEATURE_CARD = {

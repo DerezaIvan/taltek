@@ -2,6 +2,7 @@
 @use 'presentation/styles/typography-tokens' as typography;
 
 $fp-grid-gap: 25px;
+$fp-small-card-gap: 15px;
 $fp-card-padding: 45px;
 $fp-card-body-gap: 10px;
 $fp-card-content-gap: 10px;
@@ -70,8 +71,8 @@ $fp-card-content-gap: 10px;
   &__small-cards {
     display: grid;
     grid-area: cards;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: $fp-grid-gap;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(220px, 0.86fr);
+    gap: $fp-small-card-gap;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -86,7 +87,7 @@ $fp-card-content-gap: 10px;
       display: flex;
       flex-direction: column;
       gap: $fp-card-content-gap;
-      padding: $fp-card-padding;
+      padding: $fp-card-padding 32px;
     }
 
     &--feature {
@@ -126,16 +127,21 @@ $fp-card-content-gap: 10px;
   }
 
   &__badge {
+    display: inline-flex;
+    align-items: center;
     align-self: flex-start;
     margin-top: auto;
-    padding: 10px 15px;
+    min-height: 40px;
+    max-width: 100%;
+    padding: 8px 14px;
     border-radius: 999px;
     background: var(--card-icon-gradient);
     color: var(--primary-white);
     font-family: typography.$font-family-ubuntu;
     font-weight: typography.$text-xl-weight;
-    font-size: typography.$text-sm-size;
-    line-height: 100%;
+    font-size: clamp(12px, 0.75vw, 14px);
+    line-height: 1.15;
+    white-space: nowrap;
   }
 
   &__illustration {
@@ -161,7 +167,7 @@ $fp-card-content-gap: 10px;
     }
 
     &__small-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(220px, 0.86fr);
     }
 
     &__card {
@@ -182,7 +188,11 @@ $fp-card-content-gap: 10px;
     padding-block: 64px;
 
     &__small-cards {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__card--small:nth-child(3) {
+      grid-column: 1 / -1;
     }
   }
 }
@@ -191,6 +201,14 @@ $fp-card-content-gap: 10px;
   .fleet-park {
     margin-top: 32px;
     padding-block: 48px;
+
+    &__small-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__card--small:nth-child(3) {
+      grid-column: auto;
+    }
 
     &__card {
       &--small,
@@ -220,7 +238,8 @@ $fp-card-content-gap: 10px;
     }
 
     &__small-cards {
-      gap: 16px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: $fp-small-card-gap;
     }
 
     &__card {
