@@ -50,6 +50,7 @@ jobs:
             else
               printf '\nDIGEST_EMAILS=%s\n' "$DIGEST_EMAILS" >> .env
             fi
+            mkdir -p certbot/www certbot/conf
             docker compose --profile cms up -d postgres directus
             POSTGRES_CONTAINER=$(docker compose --profile cms ps -q postgres)
             test -n "$POSTGRES_CONTAINER"
@@ -69,6 +70,11 @@ jobs:
             FRONTEND_CONTAINER=$(docker compose ps -q frontend)
             test -n "$FRONTEND_CONTAINER"
             docker exec "$FRONTEND_CONTAINER" nginx -t
+            if [ ! -f certbot/conf/live/chat.taltektrans.pro/fullchain.pem ]; then
+              docker compose --profile certbot run --rm certbot certonly --webroot --webroot-path /var/www/certbot --domain chat.taltektrans.pro --email it_dept@taltektrans.pro --agree-tos --no-eff-email --non-interactive
+            fi
+            test -f certbot/conf/live/chat.taltektrans.pro/fullchain.pem
+            test -f certbot/conf/live/chat.taltektrans.pro/privkey.pem
             docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/services/index.html
             docker exec "$FRONTEND_CONTAINER" grep -q 'Зерновозы' /usr/share/nginx/html/services/index.html
             docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/images/wagon-fleet-19-9567.webp

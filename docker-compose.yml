@@ -12,6 +12,8 @@ services:
       - '443:443'
     volumes:
       - ./ssl:/etc/nginx/ssl:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
     depends_on:
       - api
 
@@ -84,6 +86,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  certbot:
+    profiles: [certbot]
+    image: certbot/certbot:latest
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
 
 volumes:
   postgres_data:
