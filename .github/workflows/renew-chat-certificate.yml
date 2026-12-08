@@ -1,0 +1,26 @@
+name: Renew chat SSL certificate
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Renew certificate on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || '22' }}
+          script: |
+            set -e
+            cd ${{ secrets.PROJECT_DIR }}
+            docker compose --profile certbot run --rm certbot renew --webroot --webroot-path /var/www/certbot --quiet
+            FRONTEND_CONTAINER=$(docker compose ps -q frontend)
+            test -n "$FRONTEND_CONTAINER"
+            docker exec "$FRONTEND_CONTAINER" nginx -t
+            docker exec "$FRONTEND_CONTAINER" nginx -s reload

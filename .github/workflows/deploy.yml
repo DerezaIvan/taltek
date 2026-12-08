@@ -75,6 +75,7 @@ jobs:
             fi
             test -f certbot/conf/live/chat.taltektrans.pro/fullchain.pem
             test -f certbot/conf/live/chat.taltektrans.pro/privkey.pem
+            docker exec "$FRONTEND_CONTAINER" wget -qO- http://taltekmsg-mattermost-1:8065/api/v4/system/ping | grep -q '"status":"OK"'
             docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/services/index.html
             docker exec "$FRONTEND_CONTAINER" grep -q 'Зерновозы' /usr/share/nginx/html/services/index.html
             docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/images/wagon-fleet-19-9567.webp
@@ -86,5 +87,6 @@ jobs:
             docker exec "$API_CONTAINER" node -e 'fetch("http://127.0.0.1:3001/captcha/challenge").then(async response => { const body = await response.json(); if (!response.ok || !body.challenge || !body.salt || !body.signature) throw new Error("Некорректный ответ капчи"); console.log("Endpoint капчи работает"); }).catch(error => { console.error(error.message); process.exit(1); })'
             FLEET_IMAGE_ID=$(docker exec "$POSTGRES_CONTAINER" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT image FROM fleet_models WHERE id = '\''19-9567'\''"' | tr -d '[:space:]')
             test -n "$FLEET_IMAGE_ID"
-            docker exec "$API_CONTAINER" node -e "(async () => { for (let attempt = 1; attempt <= 15; attempt += 1) { try { const response = await fetch('http://directus:8055/assets/$FLEET_IMAGE_ID'); if (response.ok) { console.log('Изображение Directus доступно'); return; } if (attempt === 15) throw new Error('Изображение Directus недоступно: ' + response.status); } catch (error) { if (attempt === 15) throw error; } await new Promise(resolve => setTimeout(resolve, 2000)); } })().catch(error => { console.error(error.message); process.exit(1); })"
+            docker exec "$API_CONTAINER" node -e "(async () => { for (let attempt = 1; attempt <= 30; attempt += 1) { try { const response = await fetch('http://directus:8055/assets/$FLEET_IMAGE_ID', { signal: AbortSignal.timeout(5000) }); if (response.ok) { console.log('Изображение Directus доступно'); return; } if (attempt === 30) throw new Error('Изображение Directus недоступно: ' + response.status); } catch (error) { if (attempt === 30) throw error; } await new Promise(resolve => setTimeout(resolve, 3000)); } })().catch(error => { console.error(error.message); process.exit(1); })"
+            docker exec "$API_CONTAINER" node -e "fetch('https://chat.taltektrans.pro/api/v4/system/ping', { signal: AbortSignal.timeout(10000) }).then(async response => { const body = await response.json(); if (!response.ok || body.status !== 'OK') throw new Error('Mattermost недоступен через HTTPS'); console.log('Mattermost HTTPS работает'); }).catch(error => { console.error(error.message); process.exit(1); })"
             docker image prune -f
