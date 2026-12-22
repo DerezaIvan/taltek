@@ -97,7 +97,7 @@ const helpers = {
   files: (name, options = {}) =>
     field('alias', name, { interface: 'files', special: ['files'], ...options }),
   dateTime: (name, options = {}) =>
-    field('dateTime', name, { interface: 'datetime', special: ['date-created'], ...options }),
+    field('timestamp', name, { interface: 'datetime', special: ['date-created'], ...options }),
 };
 
 function collection(name, options = {}) {
@@ -196,7 +196,7 @@ const collections = [
 
   collection('our_mission', {
     singleton: true,
-    icon: 'target',
+    icon: 'flag',
     fields: [
       helpers.input('title', { required: true }),
       helpers.textarea('subtitle', { required: true }),
@@ -382,12 +382,43 @@ const collections = [
       helpers.input('name', { required: true }),
       helpers.input('phone', { required: true }),
       helpers.input('email'),
-      helpers.input('company'),
+      helpers.input('company', { required: true }),
+      helpers.input('okpo'),
       helpers.input('wagon_type'),
       helpers.input('direction_from'),
       helpers.input('direction_to'),
       helpers.textarea('comment'),
       helpers.dropdown('status', ['new', 'processed', 'archived'], { default: 'new' }),
+      helpers.dateTime('created_at'),
+    ],
+  }),
+
+  // Заявки, отклонённые проверкой капчи (спам-лог для панели в Аналитике)
+  collection('blocked_submissions', {
+    icon: 'block',
+    fields: [
+      field('string', 'reason', {
+        interface: 'select-dropdown',
+        options: {
+          choices: [
+            { text: 'Нет токена', value: 'no_token' },
+            { text: 'Неверный токен', value: 'invalid_token' },
+          ],
+        },
+        required: true,
+      }),
+      helpers.input('ip'),
+      helpers.textarea('user_agent'),
+      helpers.input('name'),
+      helpers.input('phone'),
+      helpers.input('email'),
+      helpers.input('company'),
+      helpers.input('okpo'),
+      helpers.input('wagon_type'),
+      helpers.input('direction_from'),
+      helpers.input('direction_to'),
+      helpers.textarea('comment'),
+      helpers.dateTime('created_at'),
     ],
   }),
 ];

@@ -19,7 +19,6 @@ export interface FleetModelItem {
 }
 
 const DEFAULT_SPECS_TAIL: readonly FleetModelSpec[] = [
-  { label: 'Количество', value: 'уточняется' },
   { label: 'Год выпуска', value: '2025/2026' },
 ];
 
@@ -49,7 +48,6 @@ export const FLEET_MODELS_ITEMS: readonly FleetModelItem[] = [
     specs: [
       { label: 'Грузоподъёмность', value: 'до 70 т' },
       { label: 'Объём кузова', value: 'до 88 м³' },
-      { label: 'Количество', value: 'уточняется' },
       { label: 'Год выпуска', value: '2022-2025' },
     ],
   },
@@ -65,6 +63,20 @@ export const FLEET_MODELS_ITEMS: readonly FleetModelItem[] = [
       { label: 'Грузоподъёмность', value: 'до 68 т' },
       { label: 'Объём кузова', value: 'до 161 м³' },
       ...DEFAULT_SPECS_TAIL,
+    ],
+  },
+  {
+    id: '19-9567',
+    variant: 'default',
+    badge: 'Зерновоз',
+    title: 'Модель 19-9567',
+    description: 'Безопасная и эффективная транспортировка зерна на всем маршруте следования.',
+    imageSrc: '/images/wagon-fleet-19-9567.webp',
+    imageAlt: 'Вагон-зерновоз модель 19-9567',
+    specs: [
+      { label: 'Грузоподъёмность', value: '71,5 т' },
+      { label: 'Объём кузова', value: '118 м³' },
+      { label: 'Год выпуска', value: '2026' },
     ],
   },
 ];

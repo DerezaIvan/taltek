@@ -16,6 +16,7 @@ export interface ContactsFormPayload {
   directionFrom: string;
   directionTo: string;
   comment: string;
+  captchaToken?: string;
 }
 
 export async function submitForm(_payload: SubmitFormPayload): Promise<void> {
@@ -26,9 +27,7 @@ export async function submitContactsForm(payload: ContactsFormPayload): Promise<
   const apiUrl = env.PUBLIC_API_URL;
 
   if (!apiUrl) {
-    // GitHub Pages stage: имитируем успешную отправку без backend API.
-    await new Promise(resolve => setTimeout(resolve, 500));
-    return;
+    throw new Error('Отправка формы не настроена: отсутствует PUBLIC_API_URL');
   }
 
   const response = await fetch(`${apiUrl.replace(/\/$/, '')}/contact`, {

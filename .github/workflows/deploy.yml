@@ -31,15 +31,62 @@ jobs:
     steps:
       - name: Deploy to server via SSH
         uses: appleboy/ssh-action@v1
+        env:
+          DIGEST_EMAILS: ${{ vars.DIGEST_EMAILS }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT || '22' }}
+          envs: DIGEST_EMAILS
           script: |
             set -e
             cd ${{ secrets.PROJECT_DIR }}
             git checkout main
             git pull --rebase --autostash origin main
-            docker compose up -d --build
+            test -n "$DIGEST_EMAILS"
+            if grep -q '^DIGEST_EMAILS=' .env; then
+              sed -i "s|^DIGEST_EMAILS=.*$|DIGEST_EMAILS=$DIGEST_EMAILS|" .env
+            else
+              printf '\nDIGEST_EMAILS=%s\n' "$DIGEST_EMAILS" >> .env
+            fi
+            mkdir -p certbot/www certbot/conf
+            docker compose --profile cms up -d postgres directus
+            POSTGRES_CONTAINER=$(docker compose --profile cms ps -q postgres)
+            test -n "$POSTGRES_CONTAINER"
+            docker cp directus/migrate-okpo.sql "$POSTGRES_CONTAINER:/tmp/migrate-okpo.sql"
+            docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-okpo.sql'
+            docker cp directus/migrate-remove-fleet-quantity.sql "$POSTGRES_CONTAINER:/tmp/migrate-remove-fleet-quantity.sql"
+            docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-remove-fleet-quantity.sql'
+            docker cp directus/migrate-fleet-model-editor-permissions.sql "$POSTGRES_CONTAINER:/tmp/migrate-fleet-model-editor-permissions.sql"
+            docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-fleet-model-editor-permissions.sql'
+            docker cp directus/migrate-public-fleet-model-assets.sql "$POSTGRES_CONTAINER:/tmp/migrate-public-fleet-model-assets.sql"
+            docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-public-fleet-model-assets.sql'
+            docker cp directus/migrate-add-grain-fleet-park-card.sql "$POSTGRES_CONTAINER:/tmp/migrate-add-grain-fleet-park-card.sql"
+            docker exec "$POSTGRES_CONTAINER" sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/migrate-add-grain-fleet-park-card.sql'
+            GRAIN_CARD=$(docker exec "$POSTGRES_CONTAINER" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT value || chr(124) || label || chr(124) || badge || chr(124) || sort || chr(124) || status FROM fleet_park_cards WHERE id = '\''grain'\''"' | tr -d '\r\n')
+            test "$GRAIN_CARD" = "250|Зерновозы|Модель 19-9567|3|published"
+            CONTENT_CACHEBUST=$(date +%s) docker compose up -d --build
+            FRONTEND_CONTAINER=$(docker compose ps -q frontend)
+            test -n "$FRONTEND_CONTAINER"
+            docker exec "$FRONTEND_CONTAINER" nginx -t
+            if [ ! -f certbot/conf/live/chat.taltektrans.pro/fullchain.pem ]; then
+              docker compose --profile certbot run --rm certbot certonly --webroot --webroot-path /var/www/certbot --domain chat.taltektrans.pro --email it_dept@taltektrans.pro --agree-tos --no-eff-email --non-interactive
+            fi
+            test -f certbot/conf/live/chat.taltektrans.pro/fullchain.pem
+            test -f certbot/conf/live/chat.taltektrans.pro/privkey.pem
+            docker exec "$FRONTEND_CONTAINER" wget -qO- http://taltekmsg-mattermost-1:8065/api/v4/system/ping | grep -q '"status":"OK"'
+            docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/services/index.html
+            docker exec "$FRONTEND_CONTAINER" grep -q 'Зерновозы' /usr/share/nginx/html/services/index.html
+            docker exec "$FRONTEND_CONTAINER" test -f /usr/share/nginx/html/images/wagon-fleet-19-9567.webp
+            DIRECTUS_CONTAINER=$(docker compose --profile cms ps -q directus)
+            test -n "$DIRECTUS_CONTAINER"
+            docker restart "$DIRECTUS_CONTAINER"
+            API_CONTAINER=$(docker compose ps -q api)
+            test -n "$API_CONTAINER"
+            docker exec "$API_CONTAINER" node -e 'fetch("http://127.0.0.1:3001/captcha/challenge").then(async response => { const body = await response.json(); if (!response.ok || !body.challenge || !body.salt || !body.signature) throw new Error("Некорректный ответ капчи"); console.log("Endpoint капчи работает"); }).catch(error => { console.error(error.message); process.exit(1); })'
+            FLEET_IMAGE_ID=$(docker exec "$POSTGRES_CONTAINER" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT image FROM fleet_models WHERE id = '\''19-9567'\''"' | tr -d '[:space:]')
+            test -n "$FLEET_IMAGE_ID"
+            docker exec "$API_CONTAINER" node -e "(async () => { for (let attempt = 1; attempt <= 30; attempt += 1) { try { const response = await fetch('http://directus:8055/assets/$FLEET_IMAGE_ID', { signal: AbortSignal.timeout(5000) }); if (response.ok) { console.log('Изображение Directus доступно'); return; } if (attempt === 30) throw new Error('Изображение Directus недоступно: ' + response.status); } catch (error) { if (attempt === 30) throw error; } await new Promise(resolve => setTimeout(resolve, 3000)); } })().catch(error => { console.error(error.message); process.exit(1); })"
+            docker exec "$API_CONTAINER" node -e "fetch('https://chat.taltektrans.pro/api/v4/system/ping', { signal: AbortSignal.timeout(10000) }).then(async response => { const body = await response.json(); if (!response.ok || body.status !== 'OK') throw new Error('Mattermost недоступен через HTTPS'); console.log('Mattermost HTTPS работает'); }).catch(error => { console.error(error.message); process.exit(1); })"
             docker image prune -f
