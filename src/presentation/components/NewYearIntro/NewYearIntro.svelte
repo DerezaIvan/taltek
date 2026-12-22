@@ -54,6 +54,20 @@
         autoplay muted playsinline disablepictureinpicture
         onended={() => (glintEnded = true)}></video>
     {/if}
+    <!-- The source artwork clips the 7 at x=1277. Rejoin its two strokes
+         in banner coordinates so the repair also covers the moving clip. -->
+    <svg class="year-detail" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <linearGradient id="seven-silver" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#c1d1e9" />
+          <stop offset=".54" stop-color="#c5d6e9" />
+          <stop offset="1" stop-color="#d8e9f9" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#seven-silver)"
+        d="M1275.8 926 H1287.8 Q1289.3 926 1288.4 927.4 L1275.3 943.7
+           L1273.8 940.5 L1277.5 936 H1275.8 Z" />
+    </svg>
   </div>
   {#if closing}
     <div class="snow" aria-hidden="true">
@@ -147,6 +161,13 @@
     pointer-events: none;
     mask-image: linear-gradient(transparent, black 12%);
     transition: opacity 240ms linear;
+  }
+  .year-detail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
   .glint.finished { opacity: 0; }
   button {
