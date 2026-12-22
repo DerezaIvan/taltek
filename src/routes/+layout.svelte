@@ -1,5 +1,6 @@
 <script lang="ts">
   import '$presentation/styles/global.scss';
+  import NewYearIntro from '$presentation/components/NewYearIntro/NewYearIntro.svelte';
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
   import { afterNavigate, onNavigate } from '$app/navigation';
@@ -28,6 +29,10 @@
     });
   });
 </script>
+
+{#if page.route.id === '/'}
+  <NewYearIntro />
+{/if}
 
 {#key page.url.pathname}
   <div class="page-enter">

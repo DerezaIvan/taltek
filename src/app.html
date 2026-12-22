@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/images/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      try {
+        if (!sessionStorage.getItem('taltek-intro-2027')) {
+          document.documentElement.dataset.newYearIntro = '';
+        }
+      } catch {
+        document.documentElement.dataset.newYearIntro = '';
+      }
+    </script>
     <script type="text/javascript">
       (function (m, e, t, r, i, k, a) {
         m[i] =
