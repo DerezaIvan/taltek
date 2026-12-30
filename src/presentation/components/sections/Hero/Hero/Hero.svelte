@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { asset, resolve } from '$app/paths';
   import { ActionButton, RequestButton } from '$presentation/components/ui';
   import { IconArrowExplore } from '$presentation/components/icons';
@@ -12,12 +11,7 @@
   const resolvedTitle = $derived(title?.trim() || DEFAULT_HERO_TITLE);
   // const resolvedSubtitle = $derived(subtitle?.trim() || DEFAULT_HERO_SUBTITLE);
 
-  const posterUrl = $derived(background?.trim() || asset('/images/hero-train-loop-poster.webp'));
-  let isMobile = $state(false);
-
-  onMount(() => {
-    isMobile = window.matchMedia('(max-width: 768px)').matches;
-  });
+  const posterUrl = $derived(background?.trim() || asset('/images/hero-taltek-82a40189.webp'));
 </script>
 
 <style lang="scss">
@@ -38,13 +32,16 @@
       playsinline
       preload="metadata"
       poster={posterUrl}>
-      {#if isMobile}
-        <source src={asset('/video/hero-taltek-loop-720p.webm')} type="video/webm" />
-        <source src={asset('/video/hero-taltek-loop-720p.mp4')} type="video/mp4" />
-      {:else}
-        <source src={asset('/video/hero-taltek-loop-1080p.webm')} type="video/webm" />
-        <source src={asset('/video/hero-taltek-loop-1080p.mp4')} type="video/mp4" />
-      {/if}
+      <source
+        media="(max-width: 768px)"
+        src={asset('/video/hero-taltek-82a40189-720p.webm')}
+        type="video/webm" />
+      <source
+        media="(max-width: 768px)"
+        src={asset('/video/hero-taltek-82a40189-720p.mp4')}
+        type="video/mp4" />
+      <source src={asset('/video/hero-taltek-82a40189-1080p.webm')} type="video/webm" />
+      <source src={asset('/video/hero-taltek-82a40189-1080p.mp4')} type="video/mp4" />
     </video>
   </div>
 

@@ -1,5 +1,7 @@
 *.mov filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 
-# Pages publishes this small clip directly from the checkout.
+# GitHub Pages builds without LFS. Ship these MP4 files directly.
 static/video/new-year-2027-glint.mp4 -filter -diff -merge -text
+static/video/hero-taltek-82a40189-720p.mp4 -filter -diff -merge -text
+static/video/hero-taltek-82a40189-1080p.mp4 -filter -diff -merge -text
