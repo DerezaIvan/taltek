@@ -19,10 +19,6 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: taltek-pages-staging
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
@@ -51,6 +47,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    concurrency:
+      group: taltek-pages-publish
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
