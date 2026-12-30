@@ -4,26 +4,18 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
-    inputs:
-      runner:
-        description: GitHub-hosted runner for both Pages jobs
-        type: choice
-        default: ubuntu-latest
-        options:
-          - ubuntu-latest
-          - ubuntu-24.04-arm
-          - macos-15
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    runs-on: taltek-pages-build-${{ github.run_id }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -46,7 +38,11 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    runs-on: taltek-pages-deploy-${{ github.run_id }}
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     concurrency:
       group: taltek-pages-publish
       cancel-in-progress: true
