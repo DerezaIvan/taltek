@@ -1,0 +1,1 @@
+var e=`/images/page-hero.webp`,t=`72% 38%`;export{t as n,e as t};
