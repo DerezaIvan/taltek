@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: taltek-pages-build-${{ github.run_id }}
+    runs-on: [self-hosted, "taltek-pages-build-${{ github.run_id }}"]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: taltek-pages-deploy-${{ github.run_id }}
+    runs-on: [self-hosted, "taltek-pages-deploy-${{ github.run_id }}"]
     timeout-minutes: 10
     permissions:
       pages: write
