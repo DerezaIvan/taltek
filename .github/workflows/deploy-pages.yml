@@ -7,15 +7,18 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-develop
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: [self-hosted, "taltek-pages-build-${{ github.run_id }}"]
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -38,14 +41,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: [self-hosted, "taltek-pages-deploy-${{ github.run_id }}"]
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: taltek-pages-publish
-      cancel-in-progress: true
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
